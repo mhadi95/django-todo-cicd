@@ -1,7 +1,30 @@
 pipeline {
   agent any
 
+  environment {
+    // Repository and branch that the Code Checkout stage retrieves
+    REPO_URL    = 'https://github.com/mhadi95/django-todo-cicd.git'
+    REPO_BRANCH = 'develop'
+  }
+
   stages {
+    stage('Code Checkout') {
+      steps {
+        echo "Checking out branch '${env.REPO_BRANCH}' from ${env.REPO_URL}"
+        git branch: "${env.REPO_BRANCH}", url: "${env.REPO_URL}"
+
+        echo '----- Repository details -----'
+        sh 'echo "Repository name : $(basename -s .git $(git config --get remote.origin.url))"'
+        sh 'echo "Remote URL      : $(git config --get remote.origin.url)"'
+        sh 'echo "Current branch  : $(git rev-parse --abbrev-ref HEAD)"'
+        sh 'echo "Latest commit   : $(git log -1 --oneline)"'
+
+        echo '----- Files and directories in the Jenkins workspace -----'
+        sh 'echo "Workspace: $WORKSPACE"'
+        sh 'ls -la'
+      }
+    }
+
       stage('Build') {
       agent {
         docker { image 'django:latest' }
