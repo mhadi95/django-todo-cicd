@@ -39,7 +39,7 @@ pipeline {
     stage('Deploy') {
       steps {
         // Build the image
-        sh 'docker build -t todo .'
+        sh 'docker biuld -t todo .'   // Task 2: intentional error (typo in the docker command)
         
         // Run the container with a specific name (e.g., 'todo_container')
         sh 'docker run -d -p 8100:8000 --name todo_container todo'
@@ -59,6 +59,19 @@ pipeline {
           sh 'docker rm todo_container'
         }
       }
+    }
+  }
+
+  // Task 2: post-build actions at the pipeline level
+  post {
+    success {
+      echo 'Pipeline executed successfully'
+    }
+    failure {
+      echo 'Pipeline execution failed'
+    }
+    always {
+      echo 'Pipeline execution completed'
     }
   }
 }
