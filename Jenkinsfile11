@@ -4,7 +4,8 @@ pipeline {
   environment {
     // Repository and branch that the Code Checkout stage retrieves
     REPO_URL    = 'https://github.com/mhadi95/django-todo-cicd.git'
-    REPO_BRANCH = 'develop'
+    // Task 5: branch the job was started from (GIT_BRANCH = origin/<branch>); develop when the job has no SCM
+    REPO_BRANCH = "${env.GIT_BRANCH ? env.GIT_BRANCH.replaceFirst('origin/', '') : 'develop'}"
   }
 
   stages {
@@ -37,6 +38,10 @@ pipeline {
     }
 
     stage('Deploy') {
+      // Task 5: deploy only when the pipeline runs from the develop branch
+      when {
+        expression { return env.REPO_BRANCH == 'develop' }
+      }
       steps {
         // Build the image
         sh 'docker build -t todo .'
